@@ -3,7 +3,7 @@ name: Android APK derle
 on:
   push:
     branches: [ main ]
-  workflow_dispatch: {}   # "Actions" sekmesinden elle de tetikleyebilirsin
+  workflow_dispatch: {}
 
 jobs:
   build:
@@ -24,37 +24,27 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - name: Android SDK kur
-        uses: android-actions/setup-android@v3
-
-      - name: Gerekli SDK paketlerini yükle
+      - name: Gerekli SDK paketlerini yukle
         run: |
-          yes | sdkmanager --licenses || true
-          sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0"
+          echo "ANDROID_HOME: $ANDROID_HOME"
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "platforms;android-36" "build-tools;36.0.0"
 
-      - name: npm bağımlılıklarını kur
+      - name: npm bagimliliklarini kur
         run: npm ci
 
-      - name: Web varlıklarını Android projesine senkronize et
+      - name: Web varliklarini Android projesine senkronize et
         run: npx cap sync android
 
-      - name: gradlew'e çalıştırma izni ver
+      - name: gradlew'e calistirma izni ver
         run: chmod +x android/gradlew
 
       - name: Debug APK derle
         working-directory: android
         run: ./gradlew assembleDebug --no-daemon --stacktrace
 
-      - name: APK'yı workflow çıktısı olarak yükle
+      - name: APK'yi workflow ciktisi olarak yukle
         uses: actions/upload-artifact@v4
         with:
           name: wearwatch-debug-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
-
-# Derleme bitince: GitHub deposunda "Actions" sekmesi → ilgili çalıştırma → en altta
-# "Artifacts" bölümünden wearwatch-debug-apk.zip'i indir, içinden .apk çıkar, telefona at, kur.
-#
-# Not: android/variables.gradle içindeki compileSdk/targetSdk ile yukarıdaki
-# "platforms;android-XX" / "build-tools;XX.0.0" satırları birbiriyle AYNI sürümü göstermeli.
-# "SDK/build-tools bulunamadı" hatası alırsan: `sdkmanager --list` ile mevcut sürümleri gör,
-# ikisini birden (variables.gradle + bu workflow) o sürüme çek.
