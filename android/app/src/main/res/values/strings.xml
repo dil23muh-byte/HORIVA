@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">WearWatch</string>
+    <string name="title_activity_main">WearWatch</string>
+    <string name="package_name">com.wearwatch.app</string>
+    <string name="custom_url_scheme">com.wearwatch.app</string>
+</resources>

@@ -1,0 +1,60 @@
+name: Android APK derle
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch: {}   # "Actions" sekmesinden elle de tetikleyebilirsin
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Depoyu indir
+        uses: actions/checkout@v4
+
+      - name: Node.js kur
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Java (JDK 17) kur
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Android SDK kur
+        uses: android-actions/setup-android@v3
+
+      - name: Gerekli SDK paketlerini yükle
+        run: |
+          yes | sdkmanager --licenses || true
+          sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0"
+
+      - name: npm bağımlılıklarını kur
+        run: npm ci
+
+      - name: Web varlıklarını Android projesine senkronize et
+        run: npx cap sync android
+
+      - name: gradlew'e çalıştırma izni ver
+        run: chmod +x android/gradlew
+
+      - name: Debug APK derle
+        working-directory: android
+        run: ./gradlew assembleDebug --no-daemon --stacktrace
+
+      - name: APK'yı workflow çıktısı olarak yükle
+        uses: actions/upload-artifact@v4
+        with:
+          name: wearwatch-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+
+# Derleme bitince: GitHub deposunda "Actions" sekmesi → ilgili çalıştırma → en altta
+# "Artifacts" bölümünden wearwatch-debug-apk.zip'i indir, içinden .apk çıkar, telefona at, kur.
+#
+# Not: android/variables.gradle içindeki compileSdk/targetSdk ile yukarıdaki
+# "platforms;android-XX" / "build-tools;XX.0.0" satırları birbiriyle AYNI sürümü göstermeli.
+# "SDK/build-tools bulunamadı" hatası alırsan: `sdkmanager --list` ile mevcut sürümleri gör,
+# ikisini birden (variables.gradle + bu workflow) o sürüme çek.

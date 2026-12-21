@@ -1,0 +1,22 @@
+# Node
+node_modules/
+npm-debug.log*
+
+# Android / Gradle
+android/.gradle/
+android/app/build/
+android/build/
+android/local.properties
+android/.idea/
+android/*.iml
+android/captures/
+android/.externalNativeBuild/
+android/.cxx/
+
+# Capacitor (otomatik üretilir, kaynak www/ değişince cap sync ile yeniden oluşur)
+android/app/src/main/assets/capacitor.config.json
+android/app/src/main/assets/capacitor.plugins.json
+
+# İşletim sistemi
+.DS_Store
+Thumbs.db
