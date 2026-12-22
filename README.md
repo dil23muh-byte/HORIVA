@@ -97,4 +97,4 @@ Push otomatik olarak yeni bir APK derlemesi tetikler — Termux'ta Android SDK k
 
 ## Lisans
 
-MIT — dilediğin gibi kullan, değiştir, dağıt.
+Tum haklari saklidir. Bu projenin kaynak kodu, tasarimi ve varliklari izinsiz kopyalanamaz, degistirilemez, dagitilamaz veya satilamaz.
